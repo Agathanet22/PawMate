@@ -1,6 +1,7 @@
 
 package com.example.pawmate.ui.adopter
 
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -517,4 +518,33 @@ fun formatAdoptionDate(
     if (month !in 1..12) return "-"
 
     return "${parts[2]} ${months[month - 1]} ${parts[0]}"
+
+
+}
+
+@Preview(
+    name = "Adoption Request Card",
+    showBackground = true,
+    backgroundColor = 0xFFF8F5EF,
+    widthDp = 360
+)
+@Composable
+private fun AdoptionRequestCardPreview() {
+    MaterialTheme {
+        AdoptionRequestCard(
+            request = AdoptionRequest(
+                id = "preview-001",
+                adopterId = "adopter-001",
+                animalId = "animal-001",
+                reason = "Saya ingin memberikan rumah yang nyaman.",
+                experience = "Pernah merawat hewan peliharaan.",
+                status = "pending",
+                createdAt = "2026-12-10T10:00:00Z"
+            ),
+            animal = null,
+            imageUrl = null,
+            clickable = true,
+            onClick = {}
+        )
+    }
 }
