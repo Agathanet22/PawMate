@@ -6,17 +6,15 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val localPropertiesFile = rootProject.file("local.properties")
 val localProperties = Properties().apply {
-    rootProject.file("local.properties").inputStream().use {
-        load(it)
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use { load(it) }
     }
 }
 
-val supabaseUrl = localProperties.getProperty("SUPABASE_URL")
-    ?: error("SUPABASE_URL belum diatur")
-
-val supabaseKey = localProperties.getProperty("SUPABASE_PUBLISHABLE_KEY")
-    ?: error("SUPABASE_PUBLISHABLE_KEY belum diatur")
+val supabaseUrl = localProperties.getProperty("SUPABASE_URL") ?: ""
+val supabaseKey = localProperties.getProperty("SUPABASE_PUBLISHABLE_KEY") ?: ""
 
 android {
     namespace = "com.example.pawmate"
@@ -100,4 +98,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation("androidx.compose.material:material-icons-extended") // icon paw & kamera
 }

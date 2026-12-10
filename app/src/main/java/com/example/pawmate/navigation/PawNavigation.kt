@@ -26,6 +26,9 @@ import com.example.pawmate.ui.volunteer.ManageAnimalScreen
 import com.example.pawmate.ui.volunteer.AddAnimalScreen
 import com.example.pawmate.ui.theme.PawBackground
 import com.example.pawmate.viewmodel.AuthViewModel
+import com.example.pawmate.report.ReportViewModel
+import com.example.pawmate.report.ReportRoutes
+import com.example.pawmate.report.reportGraph
 
 @Composable
 fun PawNavigation(
@@ -200,6 +203,9 @@ private fun AuthenticatedNavigation(
     val navController =
         rememberNavController()
 
+    // [REPORT] satu ViewModel dipakai bareng oleh form, daftar, dan detail laporan
+    val reportViewModel: ReportViewModel = viewModel()
+
     val isVolunteer =
         profile.activeRole == "volunteer"
 
@@ -210,6 +216,8 @@ private fun AuthenticatedNavigation(
 
         } else {
 
+            // [REPORT] TES SEMENTARA: ganti "adopter_home" jadi ReportRoutes.LIST
+            // lalu KEMBALIKAN lagi ke "adopter_home" sebelum commit
             "adopter_home"
         }
 
@@ -232,6 +240,21 @@ private fun AuthenticatedNavigation(
         authViewModel.clearMessage()
 
         navController.navigate("profile") {
+
+            launchSingleTop = true
+        }
+    }
+
+    // [REPORT] Membuka daftar "Laporan Saya" (dipanggil dari tab Laporan di bottom nav)
+
+    val goReports: () -> Unit = {
+
+        navController.navigate(ReportRoutes.LIST) {
+
+            popUpTo(startDestination) {
+
+                inclusive = false
+            }
 
             launchSingleTop = true
         }
@@ -276,7 +299,8 @@ private fun AuthenticatedNavigation(
                         }
                     },
 
-                    onProfileClick = goProfile
+                    onProfileClick = goProfile,
+                    onReportClick = goReports
                 )
             }
 
@@ -317,7 +341,6 @@ private fun AuthenticatedNavigation(
             composable(
                 "animal_detail/{animalId}"
             ) { entry ->
-
                 val animalId = entry.arguments
                     ?.getString("animalId")
                     .orEmpty()
@@ -331,6 +354,15 @@ private fun AuthenticatedNavigation(
                     }
                 )
             }
+
+            // [REPORT] LAPORAN HEWAN TERLANTAR (daftar, form, detail)
+
+            reportGraph(
+                navController = navController,
+                viewModel = reportViewModel,
+                onHomeClick = goHome,
+                onProfileClick = goProfile
+            )
         }
 
         // =====================================
@@ -461,7 +493,10 @@ private fun AuthenticatedNavigation(
 
                 authViewModel = authViewModel,
 
-                onHomeClick = goHome
+                onHomeClick = goHome,
+
+                onReportClick = goReports
+
             )
         }
     }

@@ -42,6 +42,7 @@ fun AdopterHomeScreen(
     onCatalogClick: (String) -> Unit,
     onAnimalClick: (String) -> Unit,
     onProfileClick: () -> Unit,
+    onReportClick: () -> Unit = {},
     animalViewModel: AnimalViewModel = viewModel()
 ) {
 
@@ -333,7 +334,8 @@ fun AdopterHomeScreen(
         }
 
         AdopterBottomNavigation(
-            onProfileClick = onProfileClick
+            onProfileClick = onProfileClick,
+            onReportClick = onReportClick
         )
     }
 }
@@ -983,7 +985,8 @@ private fun HomeEmptyAnimals() {
 @Composable
 fun AdopterBottomNavigation(
     onProfileClick: () -> Unit,
-    onHomeClick: () -> Unit = {}
+    onHomeClick: () -> Unit = {},
+    onReportClick: () -> Unit = {}
 ) {
 
     Row(
@@ -1058,8 +1061,7 @@ fun AdopterBottomNavigation(
         HomeNavigationItem(
             icon = R.drawable.ic_report,
             label = "Laporan",
-            enabled = false,
-            onClick = {}
+            onClick = onReportClick
         )
 
         HomeNavigationItem(

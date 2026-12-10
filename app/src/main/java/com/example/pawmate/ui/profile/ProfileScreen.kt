@@ -36,7 +36,8 @@ import kotlinx.coroutines.CancellationException
 fun ProfileScreen(
     profile: Profile,
     authViewModel: AuthViewModel,
-    onHomeClick: () -> Unit
+    onHomeClick: () -> Unit,
+    onReportClick: () -> Unit = {} // [REPORT] parameter baru untuk tab Laporan
 ) {
 
     val state = authViewModel.uiState
@@ -172,7 +173,8 @@ fun ProfileScreen(
         ProfileBottomNavigation(
             isVolunteer = isVolunteer,
             enabled = !state.isLoading,
-            onHomeClick = onHomeClick
+            onHomeClick = onHomeClick,
+            onReportClick = onReportClick // [REPORT] diteruskan ke navbar
         )
     }
 
@@ -783,7 +785,8 @@ private fun ProfileLogoutButton(
 private fun ProfileBottomNavigation(
     isVolunteer: Boolean,
     enabled: Boolean,
-    onHomeClick: () -> Unit
+    onHomeClick: () -> Unit,
+    onReportClick: () -> Unit // [REPORT] parameter baru
 ) {
 
     Row(
@@ -833,11 +836,12 @@ private fun ProfileBottomNavigation(
                 onClick = {}
             )
 
+            // [REPORT] tab Laporan sekarang aktif
             ProfileNavigationItem(
                 icon = R.drawable.ic_report,
                 label = "Laporan",
-                enabled = false,
-                onClick = {}
+                enabled = enabled,
+                onClick = onReportClick
             )
         }
 
