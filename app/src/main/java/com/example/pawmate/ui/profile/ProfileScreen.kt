@@ -1,5 +1,6 @@
 package com.example.pawmate.ui.profile
 
+import com.example.pawmate.ui.adopter.AdopterBottomNavigation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,7 +37,8 @@ import kotlinx.coroutines.CancellationException
 fun ProfileScreen(
     profile: Profile,
     authViewModel: AuthViewModel,
-    onHomeClick: () -> Unit
+    onHomeClick: () -> Unit,
+    onAdoptionClick: (() -> Unit)? = null
 ) {
 
     val state = authViewModel.uiState
@@ -169,11 +171,25 @@ fun ProfileScreen(
         }
 
         // Bottom Navigation
-        ProfileBottomNavigation(
-            isVolunteer = isVolunteer,
-            enabled = !state.isLoading,
-            onHomeClick = onHomeClick
-        )
+
+        if (isVolunteer) {
+
+            ProfileBottomNavigation(
+                isVolunteer = true,
+                enabled = !state.isLoading,
+                onHomeClick = onHomeClick
+            )
+
+        } else {
+
+            AdopterBottomNavigation(
+                selectedTab = "profile",
+                enabled = !state.isLoading,
+                onHomeClick = onHomeClick,
+                onAdoptionClick = onAdoptionClick,
+                onProfileClick = {}
+            )
+        }
     }
 
     // Konfirmasi keluar akun
