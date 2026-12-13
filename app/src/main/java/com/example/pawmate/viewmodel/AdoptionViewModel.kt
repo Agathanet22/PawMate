@@ -1,8 +1,6 @@
+
 package com.example.pawmate.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pawmate.data.model.AdoptionRequest
@@ -11,6 +9,9 @@ import com.example.pawmate.data.repository.AdoptionRepository
 import com.example.pawmate.data.repository.AnimalRepository
 import com.example.pawmate.data.repository.StorageRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class AdoptionUiState(
@@ -43,8 +44,16 @@ class AdoptionViewModel : ViewModel() {
     private val animalRepository = AnimalRepository()
     private val storageRepository = StorageRepository()
 
-    var uiState by mutableStateOf(AdoptionUiState())
-        private set
+    private val _uiState = MutableStateFlow(AdoptionUiState())
+
+    val uiState: StateFlow<AdoptionUiState> =
+        _uiState.asStateFlow()
+
+    private var state: AdoptionUiState
+        get() = _uiState.value
+        set(value) {
+            _uiState.value = value
+        }
 
     // Menampilkan pengajuan milik Adopter
     fun loadMyRequests() {
@@ -63,12 +72,12 @@ class AdoptionViewModel : ViewModel() {
     // Menampilkan detail pengajuan
     fun loadRequestDetail(requestId: String) {
         execute {
-            uiState = uiState.copy(selectedRequest = null)
+            state = state.copy(selectedRequest = null)
 
             val request =
                 adoptionRepository.getRequestById(requestId)
 
-            uiState = uiState.copy(
+            state = state.copy(
                 selectedRequest = request
             )
 
@@ -78,7 +87,7 @@ class AdoptionViewModel : ViewModel() {
 
     // Filter status pengajuan
     fun setStatus(status: String) {
-        uiState = uiState.copy(
+        state = state.copy(
             selectedStatus = status
         )
     }
@@ -100,7 +109,7 @@ class AdoptionViewModel : ViewModel() {
         }
 
         if (validationError != null) {
-            uiState = uiState.copy(
+            state = state.copy(
                 error = validationError,
                 message = null
             )
@@ -116,7 +125,7 @@ class AdoptionViewModel : ViewModel() {
 
             refreshMyRequests()
 
-            uiState = uiState.copy(
+            state = state.copy(
                 message = "Pengajuan adopsi berhasil dikirim"
             )
         }
@@ -130,7 +139,7 @@ class AdoptionViewModel : ViewModel() {
             refreshIncomingRequests()
             refreshSelectedRequest(requestId)
 
-            uiState = uiState.copy(
+            state = state.copy(
                 message = "Pengajuan adopsi berhasil disetujui"
             )
         }
@@ -142,7 +151,7 @@ class AdoptionViewModel : ViewModel() {
         rejectionReason: String
     ) {
         if (rejectionReason.isBlank()) {
-            uiState = uiState.copy(
+            state = state.copy(
                 error = "Alasan penolakan wajib diisi",
                 message = null
             )
@@ -158,7 +167,7 @@ class AdoptionViewModel : ViewModel() {
             refreshIncomingRequests()
             refreshSelectedRequest(requestId)
 
-            uiState = uiState.copy(
+            state = state.copy(
                 message = "Pengajuan adopsi berhasil ditolak"
             )
         }
@@ -172,7 +181,7 @@ class AdoptionViewModel : ViewModel() {
             refreshMyRequests()
             refreshSelectedRequest(requestId)
 
-            uiState = uiState.copy(
+            state = state.copy(
                 message = "Pengajuan adopsi berhasil dibatalkan"
             )
         }
@@ -182,7 +191,7 @@ class AdoptionViewModel : ViewModel() {
     private suspend fun refreshMyRequests() {
         val requests = adoptionRepository.getMyRequests()
 
-        uiState = uiState.copy(
+        state = state.copy(
             myRequests = requests
         )
 
@@ -194,7 +203,7 @@ class AdoptionViewModel : ViewModel() {
         val requests =
             adoptionRepository.getIncomingRequests()
 
-        uiState = uiState.copy(
+        state = state.copy(
             incomingRequests = requests
         )
 
@@ -205,11 +214,11 @@ class AdoptionViewModel : ViewModel() {
     private suspend fun refreshSelectedRequest(
         requestId: String
     ) {
-        if (uiState.selectedRequest?.id == requestId) {
+        if (state.selectedRequest?.id == requestId) {
             val request =
                 adoptionRepository.getRequestById(requestId)
 
-            uiState = uiState.copy(
+            state = state.copy(
                 selectedRequest = request
             )
         }
@@ -219,8 +228,8 @@ class AdoptionViewModel : ViewModel() {
     private suspend fun loadAnimalData(
         requests: List<AdoptionRequest>
     ) {
-        val animals = uiState.animals.toMutableMap()
-        val urls = uiState.imageUrls.toMutableMap()
+        val animals = state.animals.toMutableMap()
+        val urls = state.imageUrls.toMutableMap()
 
         val animalIds = requests
             .map { it.animalId }
@@ -248,7 +257,7 @@ class AdoptionViewModel : ViewModel() {
             }
         }
 
-        uiState = uiState.copy(
+        state = state.copy(
             animals = animals,
             imageUrls = urls
         )
@@ -256,7 +265,7 @@ class AdoptionViewModel : ViewModel() {
 
     // Menghapus pesan notifikasi
     fun clearMessage() {
-        uiState = uiState.copy(
+        state = state.copy(
             error = null,
             message = null
         )
@@ -266,9 +275,9 @@ class AdoptionViewModel : ViewModel() {
     private fun execute(
         action: suspend () -> Unit
     ) {
-        if (uiState.isLoading) return
+        if (state.isLoading) return
 
-        uiState = uiState.copy(
+        state = state.copy(
             isLoading = true,
             error = null,
             message = null
@@ -280,11 +289,11 @@ class AdoptionViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                uiState = uiState.copy(
+                state = state.copy(
                     error = "Proses gagal. Muat ulang data dan periksa koneksi."
                 )
             } finally {
-                uiState = uiState.copy(
+                state = state.copy(
                     isLoading = false
                 )
             }

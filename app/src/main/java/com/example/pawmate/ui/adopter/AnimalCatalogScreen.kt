@@ -42,7 +42,9 @@ fun AnimalCatalogScreen(
     onBack: () -> Unit,
     onAnimalClick: (String) -> Unit,
     onProfileClick: () -> Unit,
-    animalViewModel: AnimalViewModel = viewModel()
+    animalViewModel: AnimalViewModel = viewModel(),
+    onAdoptionClick: (() -> Unit)? = null,
+    onHomeClick: () -> Unit = onBack
 ) {
 
     // Mengamati perubahan data dari ViewModel
@@ -271,8 +273,10 @@ fun AnimalCatalogScreen(
 
         // Bottom Navigation
         AdopterBottomNavigation(
+            selectedTab = "home",
             onProfileClick = onProfileClick,
-            onHomeClick = onBack
+            onHomeClick = onHomeClick,
+            onAdoptionClick = onAdoptionClick
         )
     }
 }

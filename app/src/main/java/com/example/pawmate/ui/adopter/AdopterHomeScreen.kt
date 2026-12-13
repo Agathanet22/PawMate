@@ -42,7 +42,8 @@ fun AdopterHomeScreen(
     onCatalogClick: (String) -> Unit,
     onAnimalClick: (String) -> Unit,
     onProfileClick: () -> Unit,
-    animalViewModel: AnimalViewModel = viewModel()
+    animalViewModel: AnimalViewModel = viewModel(),
+    onAdoptionClick: (() -> Unit)? = null
 ) {
 
     val state by animalViewModel.uiState
@@ -333,7 +334,9 @@ fun AdopterHomeScreen(
         }
 
         AdopterBottomNavigation(
-            onProfileClick = onProfileClick
+            selectedTab = "home",
+            onProfileClick = onProfileClick,
+            onAdoptionClick = onAdoptionClick
         )
     }
 }
@@ -978,12 +981,16 @@ private fun HomeEmptyAnimals() {
     }
 }
 
+
 // BOTTOM NAVIGATION
 
 @Composable
 fun AdopterBottomNavigation(
     onProfileClick: () -> Unit,
-    onHomeClick: () -> Unit = {}
+    onHomeClick: () -> Unit = {},
+    onAdoptionClick: (() -> Unit)? = null,
+    selectedTab: String = "home",
+    enabled: Boolean = true
 ) {
 
     Row(
@@ -1009,51 +1016,54 @@ fun AdopterBottomNavigation(
             Arrangement.SpaceBetween
     ) {
 
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .background(PawAccent)
-                .clickable {
-                    onHomeClick()
-                }
-                .padding(
-                    horizontal = 12.dp,
-                    vertical = 8.dp
-                ),
+        // MENU BERANDA
 
-            verticalAlignment =
-                Alignment.CenterVertically,
+        if (selectedTab == "home") {
 
-            horizontalArrangement =
-                Arrangement.spacedBy(4.dp)
-        ) {
-
-            Icon(
-                painter = painterResource(
-                    R.drawable.ic_home
-                ),
-
-                contentDescription = null,
-                tint = PawTextPrimary,
-                modifier = Modifier.size(20.dp)
+            ActiveAdopterNavigationItem(
+                icon = R.drawable.ic_home,
+                label = "Beranda",
+                enabled = enabled,
+                onClick = onHomeClick
             )
 
-            Text(
-                text = "Beranda",
+        } else {
 
-                style =
-                    MaterialTheme.typography.labelMedium,
-
-                color = PawTextPrimary
+            HomeNavigationItem(
+                icon = R.drawable.ic_home_outline,
+                label = "Beranda",
+                enabled = enabled,
+                onClick = onHomeClick
             )
         }
 
-        HomeNavigationItem(
-            icon = R.drawable.ic_adoption,
-            label = "Adopsi",
-            enabled = false,
-            onClick = {}
-        )
+        // MENU ADOPSI
+
+        if (selectedTab == "adoption") {
+
+            ActiveAdopterNavigationItem(
+                icon = R.drawable.ic_adoption,
+                label = "Adopsi",
+                enabled = enabled,
+                onClick = {
+                    onAdoptionClick?.invoke()
+                }
+            )
+
+        } else {
+
+            HomeNavigationItem(
+                icon = R.drawable.ic_adoption,
+                label = "Adopsi",
+                enabled = enabled &&
+                        onAdoptionClick != null,
+                onClick = {
+                    onAdoptionClick?.invoke()
+                }
+            )
+        }
+
+        // MENU LAPORAN - ANGGOTA 3
 
         HomeNavigationItem(
             icon = R.drawable.ic_report,
@@ -1062,13 +1072,75 @@ fun AdopterBottomNavigation(
             onClick = {}
         )
 
-        HomeNavigationItem(
-            icon = R.drawable.ic_profile,
-            label = "Profil",
-            onClick = onProfileClick
+        // MENU PROFIL
+
+        if (selectedTab == "profile") {
+
+            ActiveAdopterNavigationItem(
+                icon = R.drawable.ic_profile_active,
+                label = "Profil",
+                enabled = enabled,
+                onClick = onProfileClick
+            )
+
+        } else {
+
+            HomeNavigationItem(
+                icon = R.drawable.ic_profile,
+                label = "Profil",
+                enabled = enabled,
+                onClick = onProfileClick
+            )
+        }
+    }
+}
+
+
+// ITEM NAVIGASI AKTIF
+
+@Composable
+private fun ActiveAdopterNavigationItem(
+    icon: Int,
+    label: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(PawAccent)
+            .clickable(
+                enabled = enabled,
+                onClick = onClick
+            )
+            .padding(
+                horizontal = 12.dp,
+                vertical = 8.dp
+            ),
+
+        verticalAlignment =
+            Alignment.CenterVertically,
+
+        horizontalArrangement =
+            Arrangement.spacedBy(4.dp)
+    ) {
+
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = PawTextPrimary,
+            modifier = Modifier.size(20.dp)
+        )
+
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = PawTextPrimary
         )
     }
 }
+
 
 @Composable
 private fun HomeNavigationItem(

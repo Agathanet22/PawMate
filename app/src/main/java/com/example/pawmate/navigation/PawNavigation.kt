@@ -1,5 +1,8 @@
 package com.example.pawmate.navigation
 
+import com.example.pawmate.ui.adopter.AdoptionDetailScreen
+import com.example.pawmate.ui.adopter.MyAdoptionsScreen
+import com.example.pawmate.ui.adopter.AdoptionFormScreen
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -237,6 +240,20 @@ private fun AuthenticatedNavigation(
         }
     }
 
+    // Membuka halaman Adopsi Saya
+
+    val goAdoptions: () -> Unit = {
+
+        navController.navigate("my_adoptions") {
+
+            popUpTo("adopter_home") {
+                inclusive = false
+            }
+
+            launchSingleTop = true
+        }
+    }
+
     NavHost(
         navController = navController,
 
@@ -276,7 +293,8 @@ private fun AuthenticatedNavigation(
                         }
                     },
 
-                    onProfileClick = goProfile
+                    onProfileClick = goProfile,
+                    onAdoptionClick = goAdoptions
                 )
             }
 
@@ -308,9 +326,12 @@ private fun AuthenticatedNavigation(
                         }
                     },
 
-                    onProfileClick = goProfile
+                    onProfileClick = goProfile,
+                    onAdoptionClick = goAdoptions,
+                    onHomeClick = goHome
                 )
             }
+
 
             // DETAIL HEWAN
 
@@ -326,12 +347,96 @@ private fun AuthenticatedNavigation(
                     animalId = animalId,
 
                     onBack = {
+                        navController.popBackStack()
+                    },
 
+                    onAdoptionClick = { selectedAnimalId ->
+                        navController.navigate(
+                            "adoption_form/$selectedAnimalId"
+                        ) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
+
+            // FORMULIR PENGAJUAN ADOPSI
+
+            composable(
+                "adoption_form/{animalId}"
+            ) { entry ->
+
+                val animalId = entry.arguments
+                    ?.getString("animalId")
+                    .orEmpty()
+
+                AdoptionFormScreen(
+                    animalId = animalId,
+
+                    onBack = {
+                        navController.popBackStack()
+                    },
+
+                    onSubmitted = goAdoptions
+                )
+            }
+
+
+
+
+        // ADOPSI SAYA
+
+            composable("my_adoptions") {
+
+                MyAdoptionsScreen(
+
+                    onFindAnimal = {
+
+                        navController.navigate("catalog/all") {
+
+                            launchSingleTop = true
+                        }
+                    },
+
+                    onRequestClick = { requestId ->
+
+                        navController.navigate(
+                            "adoption_detail/$requestId"
+                        ) {
+
+                            launchSingleTop = true
+                        }
+                    },
+
+                    onHomeClick = goHome,
+
+                    onProfileClick = goProfile
+                )
+            }
+
+            // DETAIL PENGAJUAN ADOPSI
+
+            composable(
+                "adoption_detail/{requestId}"
+            ) { entry ->
+
+                val requestId = entry.arguments
+                    ?.getString("requestId")
+                    .orEmpty()
+
+                AdoptionDetailScreen(
+
+                    requestId = requestId,
+
+                    onBack = {
                         navController.popBackStack()
                     }
                 )
             }
+
         }
+
 
         // =====================================
         // NAVIGASI RELAWAN
@@ -450,6 +555,7 @@ private fun AuthenticatedNavigation(
             }
         }
 
+
         // =====================================
         // PROFIL UNTUK KEDUA ROLE
         // =====================================
@@ -461,7 +567,13 @@ private fun AuthenticatedNavigation(
 
                 authViewModel = authViewModel,
 
-                onHomeClick = goHome
+                onHomeClick = goHome,
+
+                onAdoptionClick = if (isVolunteer) {
+                    null
+                } else {
+                    goAdoptions
+                }
             )
         }
     }
